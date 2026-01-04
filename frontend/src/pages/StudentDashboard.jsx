@@ -130,7 +130,7 @@ const StudentDashboard = () => {
 
     try {
       const response = await axios.post(
-        `${API}/student/generate-questions?total_marks=${totalMarks}&marks_per_question=${marksPerQuestion}`,
+        `${API}/student/generate-questions?total_marks=${totalMarks}&marks_per_question=${marksPerQuestion}&question_type=${questionType}`,
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
@@ -138,7 +138,7 @@ const StudentDashboard = () => {
       setPracticeQuestions(response.data.questions || []);
       toast({
         title: 'Questions generated!',
-        description: `Generated ${response.data.questions?.length || 0} practice questions for you.`
+        description: `Generated ${response.data.questions?.length || 0} ${questionType === 'mcq' ? 'MCQ' : 'paragraph'} practice questions for you.`
       });
     } catch (error) {
       toast({
