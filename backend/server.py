@@ -90,10 +90,11 @@ class Question(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     question_text: str
-    options: List[str]  # [A, B, C, D]
-    correct_answer: int  # Index of correct option (0-3)
+    options: Optional[List[str]] = None  # [A, B, C, D] for MCQ, None for paragraph
+    correct_answer: Optional[int] = None  # Index of correct option (0-3) for MCQ, None for paragraph
     marks: int
     answer_scheme: Optional[str] = None  # Explanation for faculty
+    question_type: str = "mcq"  # "mcq" or "paragraph"
     created_by: str  # user_id
     source: str  # "faculty" or "student"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
