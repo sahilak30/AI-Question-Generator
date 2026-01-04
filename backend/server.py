@@ -665,6 +665,7 @@ async def generate_student_practice_questions(
     file: UploadFile = File(...),
     total_marks: int = 50,
     marks_per_question: int = 5,
+    question_type: str = "mcq",
     current_user: dict = Depends(get_current_user)
 ):
     if current_user['role'] != 'student':
@@ -674,17 +675,18 @@ async def generate_student_practice_questions(
     pdf_text = await extract_text_from_pdf(file)
     
     # Generate questions (different from faculty questions)
-    questions_data = await generate_questions_with_ai(pdf_text, total_marks, marks_per_question, "student")
+    questions_data = await generate_questions_with_ai(pdf_text, total_marks, marks_per_question, "student", question_type)
     
     # Save questions
     saved_questions = []
     for q_data in questions_data:
         question = Question(
             question_text=q_data['question_text'],
-            options=q_data['options'],
-            correct_answer=q_data['correct_answer'],
+            options=q_data.get('options'),
+            correct_answer=q_data.get('correct_answer'),
             marks=q_data['marks'],
             answer_scheme=q_data.get('answer_scheme', ''),
+            question_type=q_data.get('question_type', question_type),
             created_by=current_user['id'],
             source="student"
         )
