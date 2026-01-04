@@ -254,7 +254,56 @@ Format as JSON array:
   "question_text": "...",
   "options": ["option A", "option B", "option C", "option D"],
   "correct_answer": 0,
-  "answer_scheme": "Brief explanation..."
+  "answer_scheme": "Brief explanation...",
+  "question_type": "mcq"
+}}
+
+Content:
+{pdf_text[:4000]}
+
+Provide ONLY the JSON array, no additional text."""
+        else:
+            # Paragraph/Descriptive Question Generation
+            if user_role == "faculty":
+                prompt = f"""Based on the following educational content, generate exactly {num_questions} full-length descriptive questions.
+Each question should be worth {marks_per_question} marks and require detailed paragraph answers.
+
+For EACH question, provide:
+1. Question text (comprehensive, requiring detailed explanation)
+2. A complete model answer in paragraph format (3-5 paragraphs)
+3. Include descriptions of any necessary diagrams/illustrations that would enhance the answer
+4. Key points that must be covered for full marks
+
+Format your response as a JSON array where each question has:
+{{
+  "question_text": "...",
+  "options": null,
+  "correct_answer": null,
+  "answer_scheme": "COMPLETE MODEL ANSWER:\\n\\nParagraph 1: ...\\n\\nParagraph 2: ...\\n\\n[DIAGRAM: Description of diagram that should be drawn]\\n\\nKEY POINTS FOR GRADING:\\n- Point 1\\n- Point 2...",
+  "question_type": "paragraph"
+}}
+
+Content:
+{pdf_text[:4000]}
+
+Provide ONLY the JSON array, no additional text."""
+            else:  # student
+                prompt = f"""Based on the following educational content, generate exactly {num_questions} DIFFERENT practice descriptive questions for student self-study.
+These should focus on deep understanding and application.
+
+For EACH question, provide:
+1. Question text (requiring detailed explanation)
+2. A complete answer in paragraph format
+3. Include descriptions of relevant diagrams/illustrations
+4. Tips for answering such questions
+
+Format as JSON array:
+{{
+  "question_text": "...",
+  "options": null,
+  "correct_answer": null,
+  "answer_scheme": "ANSWER:\\n\\nParagraph 1: ...\\n\\n[DIAGRAM: Description of helpful diagram]\\n\\nTIPS: ...",
+  "question_type": "paragraph"
 }}
 
 Content:
@@ -282,6 +331,7 @@ Provide ONLY the JSON array, no additional text."""
         # Ensure correct format
         for q in questions:
             q['marks'] = marks_per_question
+            q['question_type'] = question_type
         
         return questions[:num_questions]
         
