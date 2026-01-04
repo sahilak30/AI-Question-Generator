@@ -102,10 +102,11 @@ class Question(BaseModel):
 
 class QuestionCreate(BaseModel):
     question_text: str
-    options: List[str]
-    correct_answer: int
+    options: Optional[List[str]] = None
+    correct_answer: Optional[int] = None
     marks: int
     answer_scheme: Optional[str] = None
+    question_type: str = "mcq"
 
 
 class GenerateQuestionsRequest(BaseModel):
