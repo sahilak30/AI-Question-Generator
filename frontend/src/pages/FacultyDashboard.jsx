@@ -23,6 +23,7 @@ const FacultyDashboard = () => {
   const [pdfFile, setPdfFile] = useState(null);
   const [totalMarks, setTotalMarks] = useState(100);
   const [marksPerQuestion, setMarksPerQuestion] = useState(5);
+  const [questionType, setQuestionType] = useState('mcq');
   const [generatedQuestions, setGeneratedQuestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [myQuestions, setMyQuestions] = useState([]);
