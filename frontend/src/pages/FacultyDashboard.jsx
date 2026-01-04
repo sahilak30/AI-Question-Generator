@@ -74,12 +74,10 @@ const FacultyDashboard = () => {
     setLoading(true);
     const formData = new FormData();
     formData.append('file', pdfFile);
-    formData.append('total_marks', totalMarks);
-    formData.append('marks_per_question', marksPerQuestion);
 
     try {
       const response = await axios.post(
-        `${API}/faculty/generate-questions?total_marks=${totalMarks}&marks_per_question=${marksPerQuestion}`,
+        `${API}/faculty/generate-questions?total_marks=${totalMarks}&marks_per_question=${marksPerQuestion}&question_type=${questionType}`,
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
@@ -87,7 +85,7 @@ const FacultyDashboard = () => {
       setGeneratedQuestions(response.data.questions || []);
       toast({
         title: 'Questions generated!',
-        description: `Generated ${response.data.questions?.length || 0} questions successfully.`
+        description: `Generated ${response.data.questions?.length || 0} ${questionType === 'mcq' ? 'MCQ' : 'paragraph'} questions successfully.`
       });
       await fetchMyQuestions();
     } catch (error) {
