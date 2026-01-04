@@ -289,6 +289,24 @@ const StudentDashboard = () => {
               <CardContent>
                 <form onSubmit={handleGeneratePracticeQuestions} className="space-y-6">
                   <div className="space-y-2">
+                    <Label htmlFor="practice-questionType" className="text-gray-700">Question Type</Label>
+                    <Select value={questionType} onValueChange={setQuestionType}>
+                      <SelectTrigger className="border-gray-300">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="mcq">Multiple Choice Questions (MCQ)</SelectItem>
+                        <SelectItem value="paragraph">Full-Length Paragraph Answers</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-gray-500">
+                      {questionType === 'mcq' 
+                        ? 'Get MCQ questions with options and correct answers explained'
+                        : 'Get descriptive questions with complete model answers and diagram descriptions'}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
                     <Label htmlFor="practice-pdf" className="text-gray-700">Upload PDF</Label>
                     <Input
                       id="practice-pdf"
