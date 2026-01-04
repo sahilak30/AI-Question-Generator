@@ -202,7 +202,7 @@ async def extract_text_from_pdf(file: UploadFile) -> str:
         raise HTTPException(status_code=400, detail="Could not extract text from PDF")
 
 
-async def generate_questions_with_ai(pdf_text: str, total_marks: int, marks_per_question: int, user_role: str) -> List[dict]:
+async def generate_questions_with_ai(pdf_text: str, total_marks: int, marks_per_question: int, user_role: str, question_type: str = "mcq") -> List[dict]:
     """Generate questions using OpenAI via emergentintegrations"""
     try:
         num_questions = total_marks // marks_per_question
@@ -211,11 +211,13 @@ async def generate_questions_with_ai(pdf_text: str, total_marks: int, marks_per_
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"question-gen-{uuid.uuid4()}",
-            system_message="You are an expert educator who generates high-quality multiple-choice questions from educational content."
+            system_message="You are an expert educator who generates high-quality questions from educational content."
         ).with_model("openai", "gpt-5.2")
         
-        if user_role == "faculty":
-            prompt = f"""Based on the following educational content, generate exactly {num_questions} multiple-choice questions.
+        if question_type == "mcq":
+            # MCQ Generation
+            if user_role == "faculty":
+                prompt = f"""Based on the following educational content, generate exactly {num_questions} multiple-choice questions.
 Each question should be worth {marks_per_question} marks.
 
 For EACH question, provide:
@@ -229,15 +231,16 @@ Format your response as a JSON array where each question has:
   "question_text": "...",
   "options": ["option A", "option B", "option C", "option D"],
   "correct_answer": 0,  // 0 for A, 1 for B, 2 for C, 3 for D
-  "answer_scheme": "Detailed explanation..."
+  "answer_scheme": "Detailed explanation...",
+  "question_type": "mcq"
 }}
 
 Content:
 {pdf_text[:4000]}
 
 Provide ONLY the JSON array, no additional text."""
-        else:  # student
-            prompt = f"""Based on the following educational content, generate exactly {num_questions} DIFFERENT and UNIQUE practice questions for student self-study.
+            else:  # student
+                prompt = f"""Based on the following educational content, generate exactly {num_questions} DIFFERENT and UNIQUE practice MCQ questions for student self-study.
 These should be DIFFERENT from typical teacher questions - focus on application, understanding, and practice.
 
 For EACH question, provide:
