@@ -336,24 +336,33 @@ const FacultyDashboard = () => {
                           <p className="font-medium text-gray-900 mb-3">
                             Q{idx + 1}. {q.question_text} ({q.marks} marks)
                           </p>
-                          <div className="space-y-2 mb-3">
-                            {q.options.map((opt, i) => (
-                              <div
-                                key={i}
-                                className={`p-2 rounded text-sm ${
-                                  i === q.correct_answer
-                                    ? 'bg-green-50 text-green-900 font-medium'
-                                    : 'bg-gray-50 text-gray-700'
-                                }`}
-                              >
-                                {String.fromCharCode(65 + i)}. {opt}
-                              </div>
-                            ))}
-                          </div>
+                          {q.question_type === 'mcq' && q.options ? (
+                            <div className="space-y-2 mb-3">
+                              {q.options.map((opt, i) => (
+                                <div
+                                  key={i}
+                                  className={`p-2 rounded text-sm ${
+                                    i === q.correct_answer
+                                      ? 'bg-green-50 text-green-900 font-medium'
+                                      : 'bg-gray-50 text-gray-700'
+                                  }`}
+                                >
+                                  {String.fromCharCode(65 + i)}. {opt}
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="mb-3 p-3 bg-gray-50 rounded">
+                              <p className="text-xs font-semibold text-gray-700 mb-1">Type: Paragraph/Descriptive</p>
+                              <p className="text-sm text-gray-600">Students will write detailed answers for this question</p>
+                            </div>
+                          )}
                           {q.answer_scheme && (
                             <div className="mt-3 p-3 bg-blue-50 rounded">
-                              <p className="text-xs font-semibold text-blue-900 mb-1">Answer Scheme:</p>
-                              <p className="text-sm text-blue-800">{q.answer_scheme}</p>
+                              <p className="text-xs font-semibold text-blue-900 mb-1">
+                                {q.question_type === 'paragraph' ? 'Model Answer:' : 'Answer Scheme:'}
+                              </p>
+                              <p className="text-sm text-blue-800 whitespace-pre-wrap">{q.answer_scheme}</p>
                             </div>
                           )}
                         </CardContent>
