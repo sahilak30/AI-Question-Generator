@@ -435,6 +435,7 @@ async def generate_questions_from_pdf(
     file: UploadFile = File(...),
     total_marks: int = 100,
     marks_per_question: int = 5,
+    question_type: str = "mcq",
     current_user: dict = Depends(get_current_user)
 ):
     if current_user['role'] != 'faculty':
@@ -444,17 +445,18 @@ async def generate_questions_from_pdf(
     pdf_text = await extract_text_from_pdf(file)
     
     # Generate questions
-    questions_data = await generate_questions_with_ai(pdf_text, total_marks, marks_per_question, "faculty")
+    questions_data = await generate_questions_with_ai(pdf_text, total_marks, marks_per_question, "faculty", question_type)
     
     # Save questions to database
     saved_questions = []
     for q_data in questions_data:
         question = Question(
             question_text=q_data['question_text'],
-            options=q_data['options'],
-            correct_answer=q_data['correct_answer'],
+            options=q_data.get('options'),
+            correct_answer=q_data.get('correct_answer'),
             marks=q_data['marks'],
             answer_scheme=q_data.get('answer_scheme', ''),
+            question_type=q_data.get('question_type', question_type),
             created_by=current_user['id'],
             source="faculty"
         )
